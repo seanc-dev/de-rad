@@ -29,8 +29,8 @@ export interface Response {
 }
 
 export interface PlatformResponse {
-  platform: "twitter" | "reddit";
-  content: string;
+  twitter: string;
+  reddit: string;
   metadata?: Record<string, unknown>;
 }
 

@@ -1,4 +1,6 @@
 # .cursor.yaml
+shell:
+  path: /bin/zsh
 language: python
 auto_confirm: true # skip every prompt
 commit: true # auto-commit its edits

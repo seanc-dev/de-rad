@@ -25,8 +25,8 @@ export interface Response {
     timestamp: Date;
 }
 export interface PlatformResponse {
-    platform: "twitter" | "reddit";
-    content: string;
+    twitter: string;
+    reddit: string;
     metadata?: Record<string, unknown>;
 }
 export interface ValidationResult {
