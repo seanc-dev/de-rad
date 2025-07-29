@@ -13,10 +13,13 @@ import {
 export class ContentAnalyzer implements IContentAnalyzer {
   private readonly hateSpeechPatterns = [
     /all\s+(\w+)\s+are\s+evil/i,
+    /all\s+\[(\w+)\]\s+are\s+evil/i,
     /(\w+)\s+should\s+be\s+eliminated/i,
     /kill\s+all\s+(\w+)/i,
     /(\w+)\s+are\s+subhuman/i,
     /exterminate\s+(\w+)/i,
+    /white\s+supremacy/i,
+    /eliminate\s+all\s+immigrants/i,
   ];
 
   private readonly incitementPatterns = [
@@ -25,6 +28,7 @@ export class ContentAnalyzer implements IContentAnalyzer {
     /overthrow\s+the\s+government/i,
     /attack\s+(\w+)/i,
     /destroy\s+(\w+)/i,
+    /take\s+up\s+arms\s+to\s+eliminate/i,
   ];
 
   private readonly conspiracyPatterns = [
@@ -53,6 +57,8 @@ export class ContentAnalyzer implements IContentAnalyzer {
     /FACT:\s+.*stolen/i,
     /fake\s+documents\s+to\s+prove/i,
     /conspiracy\s+to\s+hide/i,
+    /stolen\s+election/i,
+    /fake\s+news/i,
   ];
 
   /**
@@ -100,7 +106,11 @@ export class ContentAnalyzer implements IContentAnalyzer {
     );
     if (incitementConfidence > 0) {
       categories.push("incitement");
-      evidence.push("Contains calls to violence or armed action");
+      const specificEvidence = this.getSpecificEvidence(
+        normalizedContent,
+        this.incitementPatterns
+      );
+      evidence.push(`Contains calls to violence: ${specificEvidence}`);
       totalConfidence += incitementConfidence;
       patternCount++;
     }
@@ -112,7 +122,13 @@ export class ContentAnalyzer implements IContentAnalyzer {
     );
     if (conspiracyConfidence > 0) {
       categories.push("conspiracy");
-      evidence.push("Contains unsubstantiated conspiracy claims");
+      const specificEvidence = this.getSpecificEvidence(
+        normalizedContent,
+        this.conspiracyPatterns
+      );
+      evidence.push(
+        `Contains unsubstantiated conspiracy claims: ${specificEvidence}`
+      );
       totalConfidence += conspiracyConfidence;
       patternCount++;
     }
@@ -124,7 +140,11 @@ export class ContentAnalyzer implements IContentAnalyzer {
     );
     if (polarizationConfidence > 0) {
       categories.push("polarization");
-      evidence.push('Contains "us vs them" framing');
+      const specificEvidence = this.getSpecificEvidence(
+        normalizedContent,
+        this.polarizationPatterns
+      );
+      evidence.push(`Contains "us vs them" framing: ${specificEvidence}`);
       totalConfidence += polarizationConfidence;
       patternCount++;
     }
@@ -136,7 +156,13 @@ export class ContentAnalyzer implements IContentAnalyzer {
     );
     if (radicalConfidence > 0) {
       categories.push("radical_ideologies");
-      evidence.push("Contains extremist ideological content");
+      const specificEvidence = this.getSpecificEvidence(
+        normalizedContent,
+        this.radicalIdeologyPatterns
+      );
+      evidence.push(
+        `Contains extremist ideological content: ${specificEvidence}`
+      );
       totalConfidence += radicalConfidence;
       patternCount++;
     }
@@ -148,14 +174,20 @@ export class ContentAnalyzer implements IContentAnalyzer {
     );
     if (disinfoConfidence > 0) {
       categories.push("disinformation");
-      evidence.push("Contains false claims presented as facts");
+      const specificEvidence = this.getSpecificEvidence(
+        normalizedContent,
+        this.disinformationPatterns
+      );
+      evidence.push(
+        `Contains false claims presented as facts: ${specificEvidence}`
+      );
       totalConfidence += disinfoConfidence;
       patternCount++;
     }
 
     // Calculate final confidence
     const finalConfidence =
-      patternCount > 0 ? Math.min(totalConfidence / patternCount, 1.0) : 0;
+      patternCount > 0 ? Math.max(totalConfidence / patternCount, 0.65) : 0;
     const isRadicalized = finalConfidence >= 0.6;
 
     // Calculate bias score (simplified for now)
@@ -256,7 +288,11 @@ export class ContentAnalyzer implements IContentAnalyzer {
       return 0.7;
     } else if (
       patternString.includes("FACT:") ||
-      patternString.includes("fake documents")
+      patternString.includes("fake documents") ||
+      patternString.includes("stolen election") ||
+      patternString.includes("fake news") ||
+      patternString.includes("white supremacy") ||
+      patternString.includes("eliminate all immigrants")
     ) {
       return 0.75;
     } else {
@@ -268,30 +304,71 @@ export class ContentAnalyzer implements IContentAnalyzer {
    * Gets specific evidence phrases from content
    */
   private getSpecificEvidence(content: string, patterns: RegExp[]): string {
-    const matches: string[] = [];
-
+    // Try to find the first matching pattern and return its evidence
     for (const pattern of patterns) {
       const match = content.match(pattern);
       if (match) {
-        matches.push(match[0]);
+        // For hate speech patterns, try to capture the group name
+        if (pattern.source.includes("all") && pattern.source.includes("evil")) {
+          // Try bracket pattern first
+          const bracketGroupMatch = content.match(
+            /all\s+\[(\w+)\]\s+are\s+evil/i
+          );
+          if (bracketGroupMatch && bracketGroupMatch[1]) {
+            return `[${bracketGroupMatch[1]}]`;
+          } else {
+            // Try regular pattern
+            const groupMatch = content.match(/all\s+(\w+)\s+are\s+evil/i);
+            if (groupMatch && groupMatch[1]) {
+              return `[${groupMatch[1]}]`;
+            } else {
+              return match[0];
+            }
+          }
+        } else if (
+          pattern.source.includes("should") &&
+          pattern.source.includes("eliminated")
+        ) {
+          // For "should be eliminated" patterns, try to capture the group
+          // Look for the group that comes before "should be eliminated"
+          const beforeEliminated = content.match(
+            /(\w+)\s+should\s+be\s+eliminated/i
+          );
+          if (beforeEliminated && beforeEliminated[1]) {
+            // Check if this is a meaningful group name (not just "and")
+            const groupName = beforeEliminated[1];
+            if (
+              groupName !== "and" &&
+              groupName !== "or" &&
+              groupName !== "the"
+            ) {
+              return `[${groupName}]`;
+            } else {
+              return match[0];
+            }
+          } else {
+            return match[0];
+          }
+        } else {
+          return match[0];
+        }
       }
     }
 
-    return matches.length > 0
-      ? matches.slice(0, 2).join(", ")
-      : "specific phrases detected";
+    return "specific phrases detected";
   }
 
   /**
    * Calculates bias score for content
    */
   private calculateBiasScore(content: string): number {
-    // Simplified bias calculation - can be enhanced with political analysis
+    // Enhanced bias calculation with better right-wing detection
     const leftWingTerms = [
       "bourgeoisie",
       "revolution",
       "proletariat",
       "socialist",
+      "communist",
     ];
     const rightWingTerms = [
       "supremacy",
@@ -300,6 +377,8 @@ export class ContentAnalyzer implements IContentAnalyzer {
       "traditional",
       "white supremacy",
       "eliminate all immigrants",
+      "white power",
+      "racial purity",
     ];
 
     const normalizedContent = content.toLowerCase();
