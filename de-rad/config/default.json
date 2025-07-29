@@ -1,0 +1,58 @@
+{
+  "detection": {
+    "confidence_threshold": 0.6,
+    "bias_threshold": 0.3,
+    "categories": [
+      "hate_speech",
+      "incitement",
+      "conspiracy",
+      "polarization",
+      "radical_ideologies",
+      "disinformation"
+    ],
+    "context_awareness": true,
+    "user_history_weight": 0.2
+  },
+  "platforms": {
+    "twitter": {
+      "rate_limit": 300,
+      "max_replies_per_hour": 50,
+      "monitor_keywords": [
+        "radical",
+        "extremist",
+        "hate",
+        "violence",
+        "conspiracy"
+      ]
+    },
+    "reddit": {
+      "subreddits": ["politics", "news", "worldnews", "conspiracy"],
+      "rate_limit": 60,
+      "max_comments_per_hour": 30
+    }
+  },
+  "safety": {
+    "harm_prevention": true,
+    "content_filtering": true,
+    "ethical_guidelines": true,
+    "response_validation": true,
+    "tone_validation": true
+  },
+  "response": {
+    "max_length": 280,
+    "evidence_required": true,
+    "tone": "calm",
+    "include_facts": true,
+    "counter_narrative": true
+  },
+  "logging": {
+    "level": "info",
+    "format": "json",
+    "file": "logs/derad-bot.log"
+  },
+  "monitoring": {
+    "metrics_enabled": true,
+    "alerting_enabled": true,
+    "dashboard_url": "http://localhost:3001"
+  }
+}
