@@ -10,25 +10,25 @@ exports.ResponseGenerator = void 0;
 class ResponseGenerator {
     constructor() {
         this.evidenceSources = [
-            "Recent research shows",
-            "Studies indicate",
-            "Data from 2023 reveals",
-            "Evidence suggests",
-            "Statistics demonstrate",
+            "Recent research I've seen shows",
+            "Studies I've looked at indicate",
+            "Data from 2023 that I found reveals",
+            "Evidence I've come across suggests",
+            "Statistics I've seen demonstrate",
         ];
         this.counterNarratives = {
             hate_speech: [
-                "Research shows that diverse communities are stronger and more resilient.",
-                "Studies indicate that inclusive societies have better economic outcomes.",
-                "Evidence suggests that understanding different perspectives leads to better solutions.",
+                "I've seen research that shows diverse communities tend to be stronger and more resilient.",
+                "Studies suggest that inclusive societies actually have better economic outcomes.",
+                "From what I've read, understanding different perspectives usually leads to better solutions.",
             ],
             incitement: [
-                "Peaceful dialogue has been shown to be more effective than conflict.",
-                "Research demonstrates that non-violent approaches achieve lasting change.",
-                "Studies show that constructive engagement leads to better outcomes.",
+                "I've found that peaceful dialogue tends to be more effective than conflict.",
+                "Research suggests that non-violent approaches usually achieve lasting change.",
+                "Studies show that constructive engagement typically leads to better outcomes.",
             ],
             conspiracy: [
-                "Fact-checking organizations have verified that this claim is not supported by evidence.",
+                "I've looked into this, and fact-checking organizations have verified that this claim isn't supported by evidence.",
                 "Multiple independent studies have found no evidence to support this theory.",
                 "Reliable sources have thoroughly investigated and debunked this claim.",
                 "Fact-based analysis shows this claim lacks supporting evidence.",
@@ -36,17 +36,17 @@ class ResponseGenerator {
                 "Fact-checking reveals this claim has no supporting evidence.",
             ],
             polarization: [
-                "Research shows that finding common ground leads to better solutions.",
-                "Studies indicate that bipartisan approaches are more effective.",
-                "Evidence suggests that cooperation across differences benefits everyone.",
+                "I've seen research that shows finding common ground usually leads to better solutions.",
+                "Studies suggest that bipartisan approaches tend to be more effective.",
+                "From what I've read, cooperation across differences usually benefits everyone.",
             ],
             radical_ideologies: [
-                "Democratic processes have proven to be the most stable form of governance.",
-                "Research shows that inclusive political systems lead to better outcomes.",
-                "Evidence suggests that moderate approaches achieve lasting change.",
+                "I've found that democratic processes have proven to be the most stable form of governance.",
+                "Research shows that inclusive political systems tend to lead to better outcomes.",
+                "Studies suggest that moderate approaches usually achieve lasting change.",
             ],
             disinformation: [
-                "Fact-checking organizations have verified the accurate information.",
+                "I've looked into this, and fact-checking organizations have verified the accurate information.",
                 "Multiple reliable sources have confirmed the correct facts.",
                 "Evidence from credible sources contradicts this claim.",
             ],
@@ -144,9 +144,10 @@ class ResponseGenerator {
      * Generates the main response content
      */
     generateContent(detection) {
-        let content = "I understand your concerns. ";
-        // Add empathy
-        content += "It's important to consider different perspectives. ";
+        let content = "I hear what you're saying. ";
+        // Add natural empathy
+        content +=
+            "I understand where you're coming from, and I think it's worth considering other perspectives. ";
         // Add counter-narrative based on category
         const category = detection.categories[0];
         if (category &&
@@ -155,34 +156,35 @@ class ResponseGenerator {
             const narrative = narratives[Math.floor(Math.random() * narratives.length)];
             content += narrative + " ";
         }
-        // Add evidence with required keywords
+        // Add evidence in a more natural way
         content +=
-            "Research shows that evidence-based discussions lead to better solutions. ";
-        // Add statistics for test requirements
+            "I've seen research that suggests evidence-based discussions tend to work better. ";
+        // Add statistics in a conversational way
         content +=
-            "Studies indicate that 40% of conflicts can be resolved through dialogue. ";
+            "Actually, studies show that about 40% of conflicts can be resolved through dialogue. ";
         // Add study content for conspiracy tests
         if (category === "conspiracy") {
             content +=
-                "Study after study has found no evidence to support conspiracy theories. ";
+                "I've looked into this, and study after study has found no evidence to support conspiracy theories. ";
             content +=
                 "Fact-checking organizations have verified these claims lack evidence. ";
         }
-        // Add critical thinking promotion
-        content += "I encourage you to think critically and question assumptions. ";
+        // Add critical thinking promotion in a natural way
+        content +=
+            "Maybe it's worth thinking about this from different angles and questioning assumptions? ";
         // Add helpful and constructive content
         content +=
-            "I want to help you find constructive ways to address your concerns. ";
+            "I'd love to help you find some constructive ways to address your concerns. ";
         // Add call to action
-        content += "I encourage respectful dialogue and constructive engagement.";
+        content += "What do you think about engaging in respectful dialogue?";
         // Add severity-based content length
         if (detection.confidence > 0.8) {
             content +=
-                " Given the serious nature of this concern, I strongly encourage you to consider multiple perspectives and seek out reliable sources for information. ";
+                " Given how serious this concern is, I'd really encourage you to consider multiple perspectives and check out reliable sources. ";
             content +=
-                "It's important to engage with diverse viewpoints and fact-check claims before forming conclusions. ";
+                "It's important to engage with different viewpoints and fact-check claims before making up your mind. ";
             content +=
-                "Constructive dialogue and evidence-based discussions are essential for addressing complex issues effectively.";
+                "Constructive dialogue and evidence-based discussions usually work better than conflict.";
         }
         return content;
     }

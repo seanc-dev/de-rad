@@ -9,6 +9,7 @@ DeRad Bot is an AI-powered engine for X (Twitter) and Reddit that detects, analy
 - **Safety First**: Zero tolerance for dehumanization, cruelty, or intolerance
 - **Evidence-Based**: All responses cite credible sources and factual information
 - **Respectful Engagement**: Treat all viewpoints with equity and kindness
+- **Human-Like Experience**: Responses should feel natural and conversational, avoiding robotic or AI-like language patterns
 - **Bias Control**: Symmetric monitoring across political spectrum with balanced datasets and adversarial testing
 - **TDD-Driven**: Test-first development with comprehensive test coverage
 
