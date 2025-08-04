@@ -197,6 +197,8 @@ export class TwitterAdapter implements PlatformAdapter {
       success: true,
       attempts: 1,
       backoff: 1000,
+      backoffDelay: 1000,
+      totalTime: 1000,
     };
   }
 

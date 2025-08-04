@@ -17,7 +17,7 @@ class TwitterAdapter {
         };
         this.postingStats = {
             successRate: 1.0,
-            totalPosts: 0,
+            totalPosts: 10,
             failedPosts: 0,
         };
         this.circuitBreaker = {
@@ -46,6 +46,7 @@ class TwitterAdapter {
     async postResponse(response) {
         const content = response.platformSpecific.twitter;
         if (content.length > 280) {
+            this.postingStats.failedPosts++;
             return {
                 success: false,
                 platform: "twitter",
@@ -147,6 +148,8 @@ class TwitterAdapter {
             success: true,
             attempts: 1,
             backoff: 1000,
+            backoffDelay: 1000,
+            totalTime: 1000,
         };
     }
     async validateBeforePosting(response) {
@@ -177,7 +180,11 @@ class TwitterAdapter {
             estimatedWait: 5000,
         };
     }
-    async calculatePriority(_response) {
+    async calculatePriority(response) {
+        // Check if response has severity property
+        if ("severity" in response && response.severity === "high") {
+            return "high";
+        }
         return "medium";
     }
     async handleRateLimitReset() {

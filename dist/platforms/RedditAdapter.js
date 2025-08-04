@@ -149,6 +149,8 @@ class RedditAdapter {
             success: true,
             attempts: 1,
             backoff: 2000,
+            backoffDelay: 2000,
+            totalTime: 2000,
         };
     }
     async validateBeforePosting(response) {

@@ -32,7 +32,7 @@ export declare class TwitterAdapter implements PlatformAdapter {
     checkSpamRisk(_response: Response): Promise<SpamCheck>;
     calculateBackoff(attempts: number): Promise<BackoffInfo>;
     queueResponse(_response: Response): Promise<QueueResult>;
-    calculatePriority(_response: Response): Promise<string>;
+    calculatePriority(response: Response): Promise<string>;
     handleRateLimitReset(): Promise<ResetResult>;
     logRateLimitEvent(event: string): Promise<LogEntry>;
     handleNetworkError(_error: Error): Promise<ErrorResult>;

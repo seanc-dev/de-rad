@@ -36,11 +36,12 @@ export interface ValidationResult {
 }
 export interface Content {
     id: string;
-    platform: "twitter" | "reddit";
-    author: string;
+    platform: string;
     content: string;
+    author: string;
     timestamp: Date;
     metadata?: Record<string, unknown>;
+    priority?: "high" | "medium" | "low";
 }
 export interface ContentAnalyzer {
     detectRadicalization(content: string): Promise<DetectionResult>;
@@ -129,6 +130,8 @@ export interface RetryResult {
     success: boolean;
     attempts: number;
     backoff: number;
+    backoffDelay: number;
+    totalTime: number;
 }
 export interface PostingStats {
     successRate: number;
@@ -178,6 +181,178 @@ export interface CircuitBreakerStatus {
     state: "closed" | "open" | "half-open";
     failureCount: number;
     lastFailure: Date;
+}
+export interface WorkflowStatus {
+    id: string;
+    status: "created" | "running" | "completed" | "failed";
+    progress: number;
+    currentStage: string;
+    estimatedTimeRemaining: number;
+    stages: string[];
+}
+export interface ProcessingResult {
+    success: boolean;
+    platform: string;
+    detection?: DetectionResult;
+    response?: Response;
+    posting?: PostResult;
+    latency: number;
+    detectionLatency?: number;
+    responseLatency?: number;
+    postingLatency?: number;
+    error?: string;
+    fallbackStrategy?: string;
+    cached?: boolean;
+    fallbackUsed?: string;
+    errorHandled?: boolean;
+}
+export interface PerformanceMetrics {
+    throughput: number;
+    latency: number;
+    errorRate: number;
+    cacheHitRate: number;
+    memoryUsage: number;
+    cpuUsage: number;
+}
+export interface SystemHealth {
+    status: "healthy" | "degraded" | "unhealthy";
+    uptime: number;
+    memoryUsage: number;
+    cpuUsage: number;
+    activeConnections: number;
+    lastHealthCheck: Date;
+}
+export interface DetectionAnalytics {
+    accuracy: number;
+    biasScore: number;
+    totalDetections: number;
+    falsePositives: number;
+    falseNegatives: number;
+    categoryBreakdown: Record<string, number>;
+}
+export interface ResponseEngagement {
+    averageEngagement: number;
+    responseRate: number;
+    positiveFeedback: number;
+    negativeFeedback: number;
+    neutralFeedback: number;
+    engagementTrend: "increasing" | "decreasing" | "stable";
+}
+export interface Alert {
+    severity: "low" | "medium" | "high" | "critical";
+    message: string;
+    timestamp: Date;
+    context: Record<string, unknown>;
+}
+export interface AnalyticsReport {
+    period: string;
+    totalProcessed: number;
+    detectionMetrics: DetectionAnalytics;
+    responseMetrics: ResponseEngagement;
+    performanceMetrics: PerformanceMetrics;
+    recommendations: string[];
+}
+export interface ABTest {
+    id: string;
+    name: string;
+    status: "active" | "paused" | "completed";
+    variants: string[];
+    trafficSplit: number;
+    results?: Record<string, number>;
+}
+export interface FallbackStrategy {
+    isAvailable: boolean;
+    strategy: string;
+    performance: number;
+    reliability: number;
+}
+export interface DataConsistency {
+    isConsistent: boolean;
+    inconsistencies: string[];
+    lastCheck: Date;
+}
+export interface ErrorLog {
+    timestamp: Date;
+    level: "error" | "warn" | "info" | "debug";
+    message: string;
+    context: Record<string, unknown>;
+    stackTrace?: string;
+}
+export interface BackpressureStatus {
+    isOverloaded: boolean;
+    queueSize: number;
+    processingDelay: number;
+    recommendedAction: string;
+}
+export interface RealTimeStatus {
+    activeWorkflows: number;
+    queueLength: number;
+    processingRate: number;
+    lastUpdate: Date;
+    systemLoad: number;
+}
+export interface ApiStats {
+    totalCalls: number;
+    rateLimitedCalls: number;
+    averageResponseTime: number;
+    successRate: number;
+    errorRate: number;
+}
+export interface ScalingNeeds {
+    needsScaling: boolean;
+    recommendedInstances: number;
+    currentLoad: number;
+    scalingReason: string;
+}
+export interface Configuration {
+    environment: string;
+    detection: {
+        enabled: boolean;
+        confidenceThreshold: number;
+        biasControl: boolean;
+    };
+    response: {
+        enabled: boolean;
+        humanLike: boolean;
+        evidenceBased: boolean;
+    };
+    platforms: {
+        twitter: {
+            enabled: boolean;
+            rateLimit: number;
+        };
+        reddit: {
+            enabled: boolean;
+            rateLimit: number;
+        };
+    };
+    performance: {
+        maxLatency: number;
+        cacheEnabled: boolean;
+        retryAttempts: number;
+    };
+}
+export interface FeatureFlags {
+    humanLikeResponses: boolean;
+    advancedDetection: boolean;
+    analytics: boolean;
+    abTesting: boolean;
+    realTimeMonitoring: boolean;
+}
+export interface ConfigurationValidation {
+    isValid: boolean;
+    errors: string[];
+    warnings: string[];
+}
+export interface ConfigurationReload {
+    success: boolean;
+    reloadedAt: Date;
+    changes: Record<string, unknown>;
+}
+export interface ConfigurationDocs {
+    version: string;
+    sections: Record<string, string>;
+    examples: Record<string, unknown>;
 }
 export interface Config {
     detection: DetectionConfig;
